@@ -64,7 +64,7 @@ if [[ $WITH_LAUNCHER -eq 1 ]]; then
   TD3E_LAUNCHER=ON
 fi
 
-VERSION="$(sed -n 's/^#define TD3E_VERSION "\([^"]*\)".*/\1/p' "$ROOT_DIR/launcher/version.h" | head -1)"
+VERSION="$(sed -n 's/^#define APP_VERSION_TEXT "\([^"]*\)".*/\1/p' "$ROOT_DIR/launcher/version.h" | head -1)"
 VERSION="${VERSION:-0.0.0}"
 export VERSION
 

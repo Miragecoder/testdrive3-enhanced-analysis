@@ -404,6 +404,15 @@ wxWindow* LauncherFrame::CreateOptionsPage(wxWindow* parent) {
     weight_->SetToolTip("Scales gravity so cars stay planted over hills. Higher values make the car heavier "
                         "(less air over crests, faster fall, more climbing resistance and grip).");
     grid->Add(weight_, 0, wxALIGN_CENTER_VERTICAL);
+    grid->Add(new wxStaticText(page, wxID_ANY, "AI &Opponent Routing:"), 0, wxALIGN_CENTER_VERTICAL);
+    aiOpponentRouting_ = new wxChoice(page, wxID_ANY);
+    aiOpponentRouting_->Append("Legacy");
+    aiOpponentRouting_->Append("Modern: Deterministic");
+    aiOpponentRouting_->Append("Modern: Random");
+    aiOpponentRouting_->SetToolTip("Legacy: use the scene's original opponent scripts. "
+                                   "Modern: Deterministic: generate stable routes and give opponents separate routes when possible. "
+                                   "Modern: Random: generate an independent random valid route per opponent.");
+    grid->Add(aiOpponentRouting_, 0, wxALIGN_CENTER_VERTICAL);
     finishMarker_ = new wxCheckBox(page, wxID_ANY, "Finis&h direction on the compass");
     finishMarker_->SetToolTip("A green mark on the compass points to the gas station at the end of the leg "
                               "(an arrow at the compass's edge when it lies further to the side).");
@@ -415,12 +424,16 @@ wxWindow* LauncherFrame::CreateOptionsPage(wxWindow* parent) {
     weatherFix_->SetToolTip("Give wind, rain and snow their own trigger direction and don't lose a weather "
                             "trigger crossed during an external view. Off: the original's shared direction, "
                             "which can make rain or snow fail to deactivate.");
+    debugKeys_ = new wxCheckBox(page, wxID_ANY, "Debug keys");
+    debugKeys_->SetToolTip("Enable the original's dormant debug keys (TD3_DEBUG_KEYS=1): T rain, S snow, N night, "
+                           "F8 end leg. Also makes the car invulnerable.");
 
     auto* all = new wxBoxSizer(wxVERTICAL);
     all->Add(grid, 0, wxLEFT | wxRIGHT | wxTOP, margin);
     all->Add(finishMarker_, 0, wxLEFT | wxRIGHT | wxTOP, margin);
     all->Add(randomRivals_, 0, wxLEFT | wxRIGHT | wxTOP, gap);
-    all->Add(weatherFix_, 1, wxLEFT | wxRIGHT | wxTOP, gap);
+    all->Add(weatherFix_, 0, wxLEFT | wxRIGHT | wxTOP, gap);
+    all->Add(debugKeys_, 1, wxLEFT | wxRIGHT | wxTOP, gap);
     all->Add(PageButtons(page), 0, wxEXPAND | wxALL, margin);
     page->SetSizer(all);
     return page;
