@@ -105,6 +105,10 @@ s16 main_menu(void)
             shown = DSW(DS_menu_choice);
         }
         key_poll(&k);
+        if (k == 0 && DSB(DS_kbd_last_scan) == 0x58) {        /* ENH: F12 make may translate to 0 in the original table */
+            k = 0x58;
+            DSB(DS_kbd_last_scan) = 0;
+        }
         if (k != 0) {
             if (k == 0x92) {                                   /* Up: the race box */
                 if (DSW(DS_menu_choice) != 0) back_to = DSW(DS_menu_choice);
@@ -120,6 +124,7 @@ s16 main_menu(void)
             }
         }
         if (k == 0x0d) DSW(DS_menu_choice) = (u16)(DSW(DS_menu_choice) + 0x80);
+        if (k == 0x58) DSW(DS_menu_choice) = 0x86;            /* ENH: F12 = free-drive the shared SCENETT backdrop */
         flow_page(0);
         while ((u16)(DSW(DS_tick_count) - frame_start) < MENU_FRAME_TICKS) host_pump();   /* PORT */
     }

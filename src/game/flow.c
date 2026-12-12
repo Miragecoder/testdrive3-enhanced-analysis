@@ -83,6 +83,7 @@ int game_main(void)
                 DSB(DS_leg_index) = 0;
                 DSW(DS_menu_choice) = 0;
                 main_menu();
+                if (DSW(DS_menu_choice) == 6) { shared_scene_freedrive(); continue; } /* ENH: F12 hidden backdrop */
                 if (DSW(DS_menu_choice) == 4) playdisk_prompt();
                 if (DSW(DS_menu_choice) == 3) scene_select();
                 if (DSW(DS_menu_choice) == 2) car_select();

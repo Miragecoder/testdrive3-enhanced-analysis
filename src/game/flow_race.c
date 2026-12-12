@@ -13,6 +13,208 @@ static u8 weather_wind_dir;
 static u8 weather_rain_dir;
 static u8 weather_snow_dir;
 
+/* ENH: free-drive the shared SCENETT menu-backdrop scene (F12 on the main menu).
+ * The scene/car/leg are already loaded by the menu; no scene files are reloaded and no race objective applies. */
+void shared_scene_freedrive(void)
+{
+    u16 frame_start;
+    bool debug_keys = SDL_getenv("TD3_DEBUG_KEYS") != NULL;
+
+    DSB(DS_frozen) = 0;
+    enh_keys_race(true);
+    playdisk_verify();
+    DSB(DS_prev_external_view) = 0;
+    DSB(DS_external_panel_on) = 0;
+    DSB(DS_ext_view) = 0;
+    DSW(DS_view_top_row) = 0x10;
+    sfx_play(0);
+    music_stop(0);
+
+    /* Reuse the already-loaded shared scene. stage_load_objects() in menu_preview mode reloads the car POB
+     * and map state without overwriting the shared tiles/objects/lanes/sprites. */
+    DSB(DS_menu_preview) = 1;
+    stage_load_objects();
+    DSB(DS_menu_preview) = 0;
+    view_setup();                                              /* restore normal (non-preview) viewport */
+
+    DSB(DS_race_computer_cars) = 0;
+    DSB(DS_race_players) = 1;
+    DSB(DS_lives) = 99;
+    DSB(DS_replay_state) = 0;
+    DSB(DS_auto_gearbox) = (s16)DSW(DS_skill_level) < 3;
+
+    DSB(DS_colour_offset) = 0;
+    flow_strcpy(DS_path_playdisk + 2, 0x0F97);                 /* "OTWCOL.BIN" */
+    pal_load(DS_path_playdisk);
+
+    car_leg_reset();
+    hud_reset_topbar();
+    cockpit_setup();
+    shifter_update();
+    wheel_update();
+    tach_draw();
+    odometer_draw();
+    DSB(DS_kbd_key) = 0;
+
+    DSW(DS_game_state) = 5;                                    /* so key_poll() ESC offers "Exit to MAIN SELECT SCREEN" */
+    DSW(DS_race_state) = 1;
+    DSW(DS_prev_race_state) = 1;
+    DSB(DS_crash_count) = 0;
+    DSB(DS_leg_0a76) = 0;
+    DSB(DS_clock_running) = 0;
+    pal_apply();
+
+    frame_start = DSW(DS_tick_count);
+
+    for (;;) {
+        u16 now = DSW(DS_tick_count);
+        if (debug_keys) DSB(DS_debug_keys) = 1;
+        if (DSW(DS_race_state) == 3) {                         /* leave */
+            enh_stop();
+            enh_keys_race(false);
+            DSB(DS_shake) = 1;
+            screen_shake_step();
+            sfx_play(0);
+            pal_black_01F4_1C56();
+            flow_page(0);
+            gfx_set_colour(0);
+            gfx_fill_rect(0, 0x13f, 0, 199);
+            DSW(DS_game_state) = 4;
+            DSB(DS_menu_preview) = 0;
+            return;
+        }
+        DSB(DS_frame_ticks) = (u8)((u8)now - (u8)frame_start);
+        frame_start = now;
+
+        if (DSB(DS_prev_external_view) != DSB(DS_ext_view) || DSW(DS_race_state) != DSW(DS_prev_race_state)) {
+            if (DSB(DS_look_rect_dirty) != 0) {
+                gfx_copy_rect(0xd0, 0x107, 0x68, 0x97, 0xf8, 0xab, 1, 0);
+                DSB(DS_look_rect_dirty) = 0;
+            }
+            if (DSB(DS_need_place) != 0) car_leg_reset();
+            hud_reset_topbar();
+            if (DSW(DS_race_state) == DSW(DS_prev_race_state)) {
+                if (DSB(DS_crashed) != 0) {                    /* crash sequence */
+                    if (DSB(DS_crash_water) == 0) broken_glass_overlay();
+                    else {
+                        enh_stop();                            /* ENH: the water roll scrolls the screen */
+                        water_overlay_start();
+                    }
+                    for (s16 i = 1; i < 0x50; i += 2) {        /* 40 steps */
+                        if (DSB(DS_crash_water) == 0 || DSB(DS_water_anim) != 1) bios_wait_ticks(1);
+                        else water_roll_step();
+                        screen_shake_step();
+                    }
+                    if (DSB(DS_crash_water) != 0 && DSB(DS_water_anim) == 1) {
+                        flow_page(1);
+                        cockpit_pictures_draw(0x67);
+                        flow_page(0);
+                        DSB(DS_colour_offset) = 0;
+                    }
+                    DSB(DS_water_anim) = 0;
+                    DSB(DS_cam_moved) = 0;
+                    /* Free drive: respawn without lives/game-over messages. */
+                    DSB(DS_crash_count)++;
+                    DSB(DS_replay_state) = 0;
+                    DSB(DS_ext_view) = 0;
+                    DSB(DS_replay_request) = 0;
+                    DSB(DS_cam_moved) = 0;
+                    DSW(DS_race_state) = 2;
+                    DSB(DS_need_place) = 1;
+                }
+            } else {                                           /* state change (restart ...) */
+                DSB(DS_look_rect_dirty) = 0;
+                DSB(DS_unused_e330) = 0;
+                DSB(DS_lever_hold) = 0;
+                DSB(DS_lever_target) = DSB((u16)(DS_car_lever_step + DSB(DS_gear)));
+                DSB(DS_lever_step) = (u8)(DSB(DS_lever_target) + 1);   /* force the lever redraw */
+            }
+            if (DSB(DS_prev_external_view) != DSB(DS_ext_view) && DSB(DS_ext_view) == 0) chase_view_exit();
+            if (DSB(DS_prev_external_view) != DSB(DS_ext_view) && DSB(DS_ext_view) != 0) chase_view_enter();
+            DSB(DS_prev_external_view) = DSB(DS_ext_view);
+            if (DSB(DS_keep_prev_state) == 0) DSW(DS_prev_race_state) = DSW(DS_race_state);
+            else DSB(DS_keep_prev_state) = 0;
+            if (DSW(DS_race_state) == 2) {                     /* restart: release the clock */
+                DSB(DS_clock_running) = 1;
+                DSW(DS_race_state) = 1;
+                continue;                                      /* no frame, no wait */
+            }
+            flow_page(0);
+        }
+        if (DSW(DS_pending_msg) != 0) {
+            s16 m = (s16)DSW(DS_pending_msg);
+            DSW(DS_pending_msg) = 0;
+            message_box(m);
+        }
+
+        /* ENH: the first of the three control reads runs before the simulation instead of after it, so the car
+         * reacts to the keys held now instead of those held up to a frame earlier (the same three reads a frame:
+         * steering and throttle change at the same rate). */
+        race_input(0);
+        frame_update();
+        frame_draw();
+        race_input(1);
+        if (DSB(DS_crashed) == 0 && DSB(DS_ext_view) == 0) {
+            shifter_update();
+            tach_draw();
+            odometer_draw();
+            odometer_update();
+        }
+        if (DSW(DS_race_state) != 3 && DSW(DS_race_state) != 2) view_present();
+        race_input(2);
+        td3_random();
+
+        if (DSB(DS_last_surface) != DSB(DS_surface_under_car)) {
+            if (DSB(DS_ext_view) == 0) {
+                u8 surf = DSB(DS_surface_under_car);
+                if (surf == 0x1c) {                            /* weather zone, step 2, 0..4 (no remap) */
+                    u8 *dir = portcfg.weather_fix ? &weather_wind_dir : &DSB(DS_zone_dir);
+                    if (DSB(DS_wind_level) == 0) *dir = 1;
+                    if (DSB(DS_wind_level) == 4) *dir = 0;
+                    if (*dir == 1) DSB(DS_wind_level) = (u8)(DSB(DS_wind_level) + 2);
+                    else DSB(DS_wind_level) = (u8)(DSB(DS_wind_level) - 2);
+                } else if (surf == 0x1d) {
+                    u8 *dir = portcfg.weather_fix ? &weather_rain_dir : &DSB(DS_zone_dir);
+                    if (DSB(DS_rain_level) == 0) *dir = 1;
+                    if (DSB(DS_rain_level) == 8) *dir = 0;
+                    if (*dir == 1) {
+                        DSB(DS_rain_level) = (u8)(DSB(DS_rain_level) + 4);
+                        DSB(DS_sky_alt) = 1;
+                    } else {
+                        DSB(DS_rain_level) = (u8)(DSB(DS_rain_level) - 4);
+                        if (DSB(DS_rain_level) == 0) DSB(DS_sky_alt) = 0;
+                    }
+                    build_colour_remap();
+                } else if (surf == 0x1e) {
+                    DSB(DS_rain_level) = 0;
+                    u8 *dir = portcfg.weather_fix ? &weather_snow_dir : &DSB(DS_zone_dir);
+                    if (DSB(DS_snow_level) == 0) *dir = 1;
+                    if (DSB(DS_snow_level) == 8) *dir = 0;
+                    if (*dir == 1) {
+                        DSB(DS_snow_level) = (u8)(DSB(DS_snow_level) + 4);
+                        DSB(DS_sky_alt) = 1;
+                    } else {
+                        DSB(DS_snow_level) = (u8)(DSB(DS_snow_level) - 4);
+                        if (DSB(DS_snow_level) == 0) DSB(DS_sky_alt) = 0;
+                    }
+                    build_colour_remap();
+                }
+                /* surf == 0x1f (finish) intentionally ignored in free drive. */
+                DSB(DS_last_surface) = DSB(DS_surface_under_car);
+            } else if (!portcfg.weather_fix) {
+                DSB(DS_last_surface) = DSB(DS_surface_under_car);
+            }
+            /* ENH --weather-fix: when in external view, keep the transition pending so it fires on return. */
+        }
+        /* no demo time limit, no race finish */
+        /* frame pacing */
+        while ((u16)(DSW(DS_tick_count) - now) < (u16)host_frame_ticks()) {
+            td3_random();
+            host_pump();
+        }
+    }
+}
+
 /* 0792:000c race_run — game_flow.md §4.13 (verified) */
 void race_run(void)
 {
