@@ -9,5 +9,5 @@ build*/
 *.log
 __pycache__/
 
-# Vite/web dist output
+# Dist output
 /dist/
