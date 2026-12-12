@@ -8,3 +8,6 @@ build*/
 *.dll
 *.log
 __pycache__/
+
+# Vite/web dist output
+/dist/
