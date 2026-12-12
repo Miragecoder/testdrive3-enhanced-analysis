@@ -4,7 +4,7 @@
  *                [--car CODE] [--course CODE] [--skill N] [--res-scale N] [--aa N] [--motion-delay P]
  *                [--haze P] [--draw-distance N] [--fog-start P] [--beam-night P] [--beam-day P]
  *                [--beam-soft N] [--enh-lights 0|1] [--keys NAME=CODE,...] [--finish-marker 0|1]
- *                [--random-rivals 0|1] [--weight 1|2|3] [--classic] [--check]
+ *                [--random-rivals 0|1] [--weight 1|2|3] [--f6-message 0|1] [--classic] [--check]
  *   --game-dir    folder with the original game files (default: "Game" in the working directory)
  *   --scale       initial window scale: 320x240 times N (default 3)
  *   --fullscreen  start in full screen (Alt+Enter switches)
@@ -36,6 +36,8 @@
  *                 gravity so cars stay planted over hills.
  *   --weather-fix ENH: separate wind/rain/snow trigger direction and don't lose trigger transitions during
  *                 external view (default 1; 0 = original shared direction)
+ *   --f6-message  ENH: show the "Press F6 to return to the road" message when off-road (default 1;
+ *                 0 = suppress the message; F6 still works)
  *   --classic     ENH: the original's picture only (no enhanced view), at --res-scale (default 1)
  *   --check       load and verify the original executable, print a summary and exit (no window)
  */
@@ -61,7 +63,7 @@ static int usage(const char *prog)
             "          [--haze P] [--draw-distance N] [--fog-start P] [--beam-night P] [--beam-day P]\n"
             "          [--beam-soft N] [--enh-lights 0|1] [--far-lod 0|1] [--keys NAME=CODE,...]\n"
             "          [--random-rivals 0|1] [--finish-marker 0|1] [--weight 1|2|3] [--weather-fix 0|1]\n"
-            "          [--ai-opponent-routing legacy|deterministic|random] [--classic] [--check]\n", prog);
+            "          [--f6-message 0|1] [--ai-opponent-routing legacy|deterministic|random] [--classic] [--check]\n", prog);
     return 2;
 }
 
@@ -114,6 +116,7 @@ int main(int argc, char **argv)
             i++;
         }
         else if (!strcmp(a, "--weather-fix") && v) { portcfg.weather_fix = atoi(v) != 0; i++; }
+        else if (!strcmp(a, "--f6-message") && v) { portcfg.f6_message = atoi(v) != 0; i++; }
         else if ((!strcmp(a, "--ai-opponent-routing") || !strcmp(a, "--ai-route-finding")) && v) {
             if (!strcmp(v, "legacy") || !strcmp(v, "0")) portcfg.ai_opponent_routing = 0;
             else if (!strcmp(v, "deterministic") || !strcmp(v, "1")) portcfg.ai_opponent_routing = 1;

@@ -261,6 +261,7 @@ LauncherFrame::LauncherFrame(const wxString& gameDirArg)
     finishMarker_->SetValue(settings::GetInt(SECTION, "FinishMarker", 1) != 0);
     randomRivals_->SetValue(settings::GetInt(SECTION, "RandomRivals", 1) != 0);
     weatherFix_->SetValue(settings::GetInt(SECTION, "WeatherFix", 1) != 0);
+    f6Message_->SetValue(settings::GetInt(SECTION, "F6Message", 1) != 0);
     {
         int v = settings::GetInt(SECTION, "AiOpponentRouting", -1);
         if (v < 0) { int old = settings::GetInt(SECTION, "AiRouteFinding", 0); v = (old != 0) ? 2 : 0; }
@@ -424,6 +425,9 @@ wxWindow* LauncherFrame::CreateOptionsPage(wxWindow* parent) {
     weatherFix_->SetToolTip("Give wind, rain and snow their own trigger direction and don't lose a weather "
                             "trigger crossed during an external view. Off: the original's shared direction, "
                             "which can make rain or snow fail to deactivate.");
+    f6Message_ = new wxCheckBox(page, wxID_ANY, "Show \"Press F6 to return to road\" &message");
+    f6Message_->SetToolTip("Show the \"Press F6 to return to the road\" hint when you have been off-road for a while. "
+                           "Off: suppress the message (F6 still returns you to the road).");
     debugKeys_ = new wxCheckBox(page, wxID_ANY, "Debug keys");
     debugKeys_->SetToolTip("Enable the original's dormant debug keys (TD3_DEBUG_KEYS=1): T rain, S snow, N night, "
                            "F8 end leg. Also makes the car invulnerable.");
@@ -433,6 +437,7 @@ wxWindow* LauncherFrame::CreateOptionsPage(wxWindow* parent) {
     all->Add(finishMarker_, 0, wxLEFT | wxRIGHT | wxTOP, margin);
     all->Add(randomRivals_, 0, wxLEFT | wxRIGHT | wxTOP, gap);
     all->Add(weatherFix_, 0, wxLEFT | wxRIGHT | wxTOP, gap);
+    all->Add(f6Message_, 0, wxLEFT | wxRIGHT | wxTOP, gap);
     all->Add(debugKeys_, 1, wxLEFT | wxRIGHT | wxTOP, gap);
     all->Add(PageButtons(page), 0, wxEXPAND | wxALL, margin);
     page->SetSizer(all);
@@ -746,6 +751,7 @@ void LauncherFrame::Play() {
     options.finishMarker = finishMarker_->GetValue();
     options.randomRivals = randomRivals_->GetValue();
     options.weatherFix = weatherFix_->GetValue();
+    options.f6Message = f6Message_->GetValue();
     options.aiOpponentRouting = aiOpponentRouting_->GetSelection();
     options.debugKeys = debugKeys_->GetValue();
     options.weight = weight_->GetSelection() + 1;
@@ -783,6 +789,7 @@ void LauncherFrame::Save() {
     settings::SetInt(SECTION, "FinishMarker", finishMarker_->GetValue() ? 1 : 0);
     settings::SetInt(SECTION, "RandomRivals", randomRivals_->GetValue() ? 1 : 0);
     settings::SetInt(SECTION, "WeatherFix", weatherFix_->GetValue() ? 1 : 0);
+    settings::SetInt(SECTION, "F6Message", f6Message_->GetValue() ? 1 : 0);
     settings::SetInt(SECTION, "AiOpponentRouting", aiOpponentRouting_->GetSelection());
     settings::SetInt(SECTION, "DebugKeys", debugKeys_->GetValue() ? 1 : 0);
     settings::SetInt(SECTION, "Weight", weight_->GetSelection() + 1);
@@ -883,6 +890,7 @@ LauncherFrame::Values LauncherFrame::CurrentValues() const {
     v.finishMarker = finishMarker_->GetValue();
     v.randomRivals = randomRivals_->GetValue();
     v.weatherFix = weatherFix_->GetValue();
+    v.f6Message = f6Message_->GetValue();
     return v;
 }
 
@@ -900,6 +908,7 @@ void LauncherFrame::ShowValues(const Values& v) {
     finishMarker_->SetValue(v.finishMarker);
     randomRivals_->SetValue(v.randomRivals);
     weatherFix_->SetValue(v.weatherFix);
+    f6Message_->SetValue(v.f6Message);
 }
 
 void LauncherFrame::ShowLook(const Look& look) {

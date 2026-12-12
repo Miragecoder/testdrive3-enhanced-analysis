@@ -18,6 +18,8 @@ typedef struct {
     int ai_opponent_routing; /* ENH --ai-opponent-routing legacy|deterministic|random (0|1|2): generate opponent AI
                               * branch scripts at leg load by probing valid lane routes to the finish. 0 = legacy
                               * scene scripts, 1 = modern deterministic, 2 = modern random. */
+    bool f6_message;    /* ENH --f6-message 0|1: show the "Press F6 to return to the road" message when off-road
+                         * (default on); 0 keeps the F6 return feature but suppresses the message */
 } PortConfig;
 
 extern PortConfig portcfg;

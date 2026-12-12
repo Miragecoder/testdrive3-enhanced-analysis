@@ -42,6 +42,9 @@ without them); the Game settings items are greyed out while a page is open.
   * **Weather trigger fix** (`--weather-fix`, on by default): gives wind, rain and snow their own trigger
     direction and keeps a weather trigger crossed during an external view. Off: the original's shared
     direction, which can make rain or snow fail to deactivate. Stored as `WeatherFix` in `settings.ini`.
+  * **F6 return-to-road message** (`--f6-message`, on by default): show the "Press F6 to return to the road"
+    hint when you've been off-road for a while. Off: suppress the message (F6 still returns you to the road).
+    Stored as `F6Message` in `settings.ini`.
   * **AI Opponent Routing** (`--ai-opponent-routing`, default `legacy`): controls how opponent AI branch scripts are
     chosen at leg load. `Legacy` uses the scripts stored in the scene data. `Modern: Deterministic` probes valid
     lane routes to the resolved finish and picks stable routes, giving opponents separate routes when possible.

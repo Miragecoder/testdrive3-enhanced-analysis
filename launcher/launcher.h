@@ -98,6 +98,7 @@ private:
     wxCheckBox* finishMarker_ = nullptr;
     wxCheckBox* randomRivals_ = nullptr;
     wxCheckBox* weatherFix_ = nullptr;
+    wxCheckBox* f6Message_ = nullptr;
     wxChoice* aiOpponentRouting_ = nullptr;
     wxCheckBox* debugKeys_ = nullptr;
     wxChoice* weight_ = nullptr;
@@ -107,7 +108,7 @@ private:
     struct Values {
         wxString car, course;
         int skill = 0, speed = 0, sound = 0, scale = 0, weight = 0;
-        bool fullscreen = false, finishMarker = false, randomRivals = false, weatherFix = false;
+        bool fullscreen = false, finishMarker = false, randomRivals = false, weatherFix = false, f6Message = false;
     };
     Values CurrentValues() const;
     void ShowValues(const Values& v);

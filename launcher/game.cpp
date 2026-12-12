@@ -106,6 +106,7 @@ bool LaunchGame(const GameOptions& o, wxString& error) {
     args.insert(args.end(), {"--finish-marker", o.finishMarker ? "1" : "0"});
     args.insert(args.end(), {"--random-rivals", o.randomRivals ? "1" : "0"});
     args.insert(args.end(), {"--weather-fix", o.weatherFix ? "1" : "0"});
+    args.insert(args.end(), {"--f6-message", o.f6Message ? "1" : "0"});
     static const char* kAiRouting[] = { "legacy", "deterministic", "random" };
     int ai = o.aiOpponentRouting;
     if (ai < 0 || ai > 2) ai = 0;

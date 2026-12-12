@@ -4,6 +4,7 @@
  * from the car .LST file (descriptions.md). The MSC long helpers (_aFlmul, _aFldiv, _aFuldiv, _aFNaldiv)
  * are modelled by the small inline functions below; a zero divisor faults like the runtime (R6003). */
 #include "game/game.h"
+#include "portcfg.h"
 #include <math.h>
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -441,7 +442,8 @@ void car_physics(void)
     /* 21. off-road timer */
     DSW(DS_offroad_frames) = (u16)(DSW(DS_offroad_frames) + 1) & 0x1FF;
     if (DSW(DS_offroad_frames) == 0x40) {
-        message_box(0x0C);                            /* "Press F6 to return to the road" */
+        if (portcfg.f6_message)
+            message_box(0x0C);                        /* "Press F6 to return to the road" */
         DSB(DS_f6_allowed) = 1;
     }
 
